@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizMaster Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #17191d;
+    --surface2: #1f2228;
+    --border: #2a2d35;
+    --accent: #e8ff47;
+    --accent2: #47c2ff;
+    --text: #f0f1f3;
+    --muted: #7a7f8e;
+    --correct: #3ddc84;
+    --wrong: #ff5c5c;
+    --radius: 14px;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== SETUP SCREEN ===== */
+  #setup-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #setup-screen::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,255,71,0.07) 0%, transparent 70%);
+    top: -100px; left: -100px;
+    pointer-events: none;
+  }
+
+  #setup-screen::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(71,194,255,0.07) 0%, transparent 70%);
+    bottom: -50px; right: -50px;
+    pointer-events: none;
+  }
+
+  .setup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 52px 48px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    animation: fadeSlideUp 0.6s ease both;
+  }
+
+  .setup-badge {
+    display: inline-block;
+    background: rgba(232,255,71,0.1);
+    border: 1px solid rgba(232,255,71,0.3);
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .setup-title {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin-bottom: 10px;
+    letter-spacing: -0.02em;
+  }
+
+  .setup-title span { color: var(--accent); }
+
+  .setup-subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 300;
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .setup-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  .setup-label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .count-control {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .count-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    line-height: 1;
+  }
+
+  .count-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232,255,71,0.08);
+  }
+
+  .count-display {
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .mode-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 14px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+
+  .mode-btn .mode-icon { display: block; font-size: 22px; margin-bottom: 6px; }
+
+  .mode-btn.active {
+    background: rgba(232,255,71,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 18px;
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(232,255,71,0.3); }
+  .start-btn:hover::after { opacity: 0.08; }
+  .start-btn:active { transform: translateY(0); }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .quiz-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .quiz-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .quiz-logo span { color: var(--accent); }
+
+  .quiz-meta {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .quiz-stat {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .quiz-stat strong {
+    color: var(--text);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .quiz-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* Sidebar */
+  .quiz-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 20px;
+    overflow-y: auto;
+    position: sticky;
+    top: 65px;
+    height: calc(100vh - 65px);
+  }
+
+  .sidebar-heading {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 28px;
+  }
+
+  .q-dot {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+
+  .q-dot:hover { border-color: var(--accent); color: var(--accent); }
+
+  .q-dot.answered {
+    background: rgba(61,220,132,0.12);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .q-dot.active {
+    background: rgba(232,255,71,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .legend-dot.answered { background: var(--correct); }
+  .legend-dot.unanswered { background: var(--surface2); border: 1px solid var(--border); }
+  .legend-dot.current { background: var(--accent); }
+
+  /* Main Content */
+  .quiz-main {
+    padding: 40px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    scroll-margin-top: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .q-card.active-question {
+    border-color: rgba(232,255,71,0.25);
+  }
+
+  .q-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 14px;
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+  }
+
+  .q-tag-num {
+    width: 24px; height: 24px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .q-text {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 24px;
+    color: var(--text);
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all 0.18s;
+    position: relative;
+  }
+
+  .option-label:hover {
+    border-color: rgba(232,255,71,0.4);
+    background: rgba(232,255,71,0.05);
+  }
+
+  .option-label input[type="radio"] { display: none; }
+
+  .option-label.selected {
+    border-color: var(--accent);
+    background: rgba(232,255,71,0.08);
+  }
+
+  .option-marker {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+
+  .option-label.selected .option-marker {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0e0f11;
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Quiz Footer */
+  .quiz-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .footer-info {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .footer-info strong {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .submit-btn {
+    padding: 14px 36px;
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,255,71,0.3); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    display: none;
+    min-height: 100vh;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .result-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .result-header h1 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .retake-btn {
+    padding: 10px 22px;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .retake-btn:hover {
+    background: rgba(232,255,71,0.1);
+  }
+
+  .result-body {
+    padding: 48px 40px;
+    max-width: 860px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .score-hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    text-align: center;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeSlideUp 0.5s ease both;
+  }
+
+  .score-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(232,255,71,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .score-remark {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+  }
+
+  .remark-excellent { background: rgba(61,220,132,0.15); color: var(--correct); border: 1px solid rgba(61,220,132,0.3); }
+  .remark-good { background: rgba(71,194,255,0.15); color: var(--accent2); border: 1px solid rgba(71,194,255,0.3); }
+  .remark-poor { background: rgba(255,92,92,0.15); color: var(--wrong); border: 1px solid rgba(255,92,92,0.3); }
+
+  .score-big {
+    font-family: var(--font-display);
+    font-size: 80px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .score-big span { color: var(--accent); }
+
+  .score-label {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 36px;
+  }
+
+  .score-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .stat-block {
+    flex: 1;
+    padding: 20px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+
+  .stat-block:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .stat-num.green { color: var(--correct); }
+  .stat-num.red { color: var(--wrong); }
+  .stat-num.yellow { color: var(--accent); }
+
+  .stat-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+
+  /* Result Details */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 16px;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  .result-q-card.correct-card { border-left: 3px solid var(--correct); }
+  .result-q-card.wrong-card { border-left: 3px solid var(--wrong); }
+  .result-q-card.skipped-card { border-left: 3px solid var(--muted); }
+
+  .r-q-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .r-q-text {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .r-badge {
+    flex-shrink: 0;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+  }
+
+  .r-badge.correct { background: rgba(61,220,132,0.15); color: var(--correct); }
+  .r-badge.wrong { background: rgba(255,92,92,0.15); color: var(--wrong); }
+  .r-badge.skipped { background: rgba(122,127,142,0.15); color: var(--muted); }
+
+  .r-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .r-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid transparent;
+  }
+
+  .r-opt.r-correct {
+    background: rgba(61,220,132,0.1);
+    border-color: rgba(61,220,132,0.3);
+    color: var(--correct);
+    font-weight: 500;
+  }
+
+  .r-opt.r-wrong {
+    background: rgba(255,92,92,0.1);
+    border-color: rgba(255,92,92,0.3);
+    color: var(--wrong);
+    font-weight: 500;
+  }
+
+  .r-opt-icon { font-size: 15px; flex-shrink: 0; }
+
+  /* Explanation Box */
+  .r-explanation {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: rgba(255, 200, 60, 0.07);
+    border: 1px solid rgba(255, 200, 60, 0.25);
+    border-radius: 12px;
+    animation: fadeSlideUp 0.4s ease both;
+  }
+
+  .r-explanation-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .r-explanation-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #f5c842;
+    margin-bottom: 5px;
+  }
+
+  .r-explanation-text {
+    font-size: 13.5px;
+    color: #d4b96a;
+    line-height: 1.65;
+  }
+
+  /* Shared */
+  .hidden { display: none !important; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .quiz-body { grid-template-columns: 1fr; }
+    .quiz-sidebar { display: none; }
+    .quiz-main { padding: 20px; }
+    .quiz-footer { padding: 16px 20px; flex-wrap: wrap; }
+    .result-body { padding: 28px 20px; }
+    .score-big { font-size: 56px; }
+    .score-stats { flex-wrap: wrap; }
+    .stat-block { min-width: 33%; }
+    .setup-card { padding: 36px 24px; }
+    .mode-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SETUP SCREEN ===== -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-badge"> Msangi Jr</div>
+    <h1 class="setup-title">Test Your<br><span>Knowledge</span></h1>
+    <p class="setup-subtitle">Choose your settings below and challenge yourself with a  60 customised quiz experience.</p>
+
+    <div class="setup-divider"></div>
+
+    <div class="setup-label">Number of Questions</div>
+    <div class="count-control">
+      <button class="count-btn" id="decrementBtn">−</button>
+      <div class="count-display" id="countDisplay">5</div>
+      <button class="count-btn" id="incrementBtn">+</button>
+    </div>
+
+    <div class="setup-label">Question Order</div>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="random">
+        <span class="mode-icon">🔀</span>
+        Random
+      </button>
+      <button class="mode-btn" data-mode="sequential">
+        <span class="mode-icon">📋</span>
+        In Order
+      </button>
+    </div>
+
+    <button class="start-btn" id="startBtn">Start Quiz →</button>
+  </div>
+</div>
+
+<!-- ===== QUIZ SCREEN ===== -->
+<div id="quiz-screen">
+  <header class="quiz-header">
+    <div class="quiz-logo">Msangi <span> Jr</span></div>
+    <div class="quiz-meta">
+      <div class="quiz-stat">
+        <span>Answered</span>
+        <strong id="answeredCount">0</strong>
+      </div>
+      <div class="quiz-stat">
+        <span>/</span>
+        <strong id="totalCount">0</strong>
+      </div>
+    </div>
+  </header>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+
+  <div class="quiz-body">
+    <aside class="quiz-sidebar">
+      <div class="sidebar-heading">Question Navigator</div>
+      <div class="q-grid" id="sidebarGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot current"></div> Current</div>
+        <div class="legend-item"><div class="legend-dot answered"></div> Answered</div>
+        <div class="legend-item"><div class="legend-dot unanswered"></div> Unanswered</div>
+      </div>
+    </aside>
+
+    <main class="quiz-main" id="quizMain"></main>
+  </div>
+
+  <footer class="quiz-footer">
+    <div class="footer-info">
+      <strong id="remainingCount">0</strong> questions remaining
+    </div>
+    <button class="submit-btn" id="submitBtn">Submit Quiz</button>
+  </footer>
+</div>
+
+<!-- ===== RESULT SCREEN ===== -->
+<div id="result-screen">
+  <header class="result-header">
+    <h1>Quiz Results</h1>
+    <button class="retake-btn" id="retakeBtn">↩ Retake Quiz</button>
+  </header>
+
+  <div class="result-body">
+    <div class="score-hero">
+      <div class="score-remark" id="remarkBadge"></div>
+      <div class="score-big" id="scoreBig"></div>
+      <div class="score-label" id="scoreLabel"></div>
+      <div class="score-stats">
+        <div class="stat-block">
+          <div class="stat-num green" id="statCorrect">0</div>
+          <div class="stat-lbl">Correct</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num red" id="statWrong">0</div>
+          <div class="stat-lbl">Wrong</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="statSkipped">0</div>
+          <div class="stat-lbl">Skipped</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num yellow" id="statPercent">0%</div>
+          <div class="stat-lbl">Score</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Answer Breakdown</div>
+    <div id="detailedResults"></div>
+  </div>
+</div>
+
+<script>
+/* ===============================
+   QUESTION BANK (EDIT HERE)
+   =============================== */
+
+const ALL_QUESTIONS = [
+  {
+    text: "Scenario: A national household survey reports that in a simple random sample of 900 households, the median monthly food expenditure is TZS 180,000 while the mean is TZS 245,000. The distribution of food expenditure is suspected to be right-skewed.",
+    options: [
+      "The median is more affected by extreme high values than the mean",
+      "The mean is a better central measure because it uses all observations",
+      "The right skew suggests the median better represents typical household spending",
+      "Both measures are equally reliable regardless of skewness"
+    ],
+    correctIndex: 2,
+    explanation: "In right-skewed distributions (common in expenditure data), the mean is pulled toward the tail by high values, while the median remains more representative of the typical (central) household. Option A reverses the effect."
+  },
+  {
+    text: "Scenario: In a poverty survey, the variance of household consumption in urban areas (n=600) is 1.44 × 10¹⁰ TZS² and in rural areas (n=400) is 0.81 × 10¹⁰ TZS². What is the pooled variance if the two groups are to be compared assuming equal population variances?",
+    options: [
+      "(600×1.44 + 400×0.81) × 10¹⁰ / 998",
+      "(599×1.44 + 399×0.81) × 10¹⁰ / 998",
+      "(1.44 + 0.81) × 10¹⁰ / 2",
+      "√[(1.44×0.81) × 10²⁰]"
+    ],
+    correctIndex: 1,
+    explanation: "Pooled variance uses the unbiased sample variances weighted by (n-1). Correct formula is s_p² = [(n₁-1)s₁² + (n₂-1)s₂²] / (n₁+n₂-2)."
+  },
+  {
+    text: "Scenario: During a cholera outbreak, the daily number of new cases in a district follows a Poisson distribution with λ = 4.2. What is the probability of observing exactly 3 new cases on a given day?",
+    options: [
+      "e^{-4.2} × 4.2³ / 3!",
+      "e^{-3} × 4.2³ / 3!",
+      "e^{-4.2} × 3³ / 4.2!",
+      "(4.2³ × e^{-4.2}) / 3"
+    ],
+    correctIndex: 0,
+    explanation: "The Poisson probability mass function is P(X=k) = e^{-λ} λ^k / k!. All terms match option A."
+  },
+  {
+    text: "Scenario: A national statistics office uses stratified sampling for a labour force survey, dividing the population into urban (40%) and rural (60%) strata. The sample size is 1,200. How many urban households should be selected if proportional allocation is used?",
+    options: ["480", "720", "600", "400"],
+    correctIndex: 0,
+    explanation: "Proportional allocation assigns sample sizes according to stratum weights: 0.40 × 1200 = 480 urban households."
+  },
+  {
+    text: "Scenario: In a cluster sample of 25 villages (each with ~80 households), the design effect for mean household size is estimated at 1.8. What does this design effect primarily indicate?",
+    options: [
+      "Clustering reduced the effective sample size compared to simple random sampling",
+      "The sample is more precise than a simple random sample of the same size",
+      "Stratification was not properly implemented",
+      "The intra-cluster correlation coefficient is negative"
+    ],
+    correctIndex: 0,
+    explanation: "Design effect (DEFF) > 1 means that clustering increases the variance of the estimator (reduces precision) relative to simple random sampling of the same size, usually due to positive intra-cluster correlation."
+  },
+  {
+    text: "Scenario: A health agency tests whether a new malaria intervention reduced prevalence from 18% to 12% in 35 intervention districts (paired before-after data). The null hypothesis is rejected at α=0.05. If the true reduction is 8 percentage points, this decision most directly relates to avoiding which error?",
+    options: ["Type I error", "Type II error", "Sampling error", "Non-sampling error"],
+    correctIndex: 1,
+    explanation: "Rejecting H₀ when the true difference is as large as claimed means the test had sufficient power (1–β) to detect the real effect → avoiding Type II error (failing to detect a true effect)."
+  },
+  {
+    text: "Scenario: From a large national survey (n=4,200), the 95% confidence interval for the proportion of households using improved sanitation is 0.642 ± 0.018. Which statement is correct?",
+    options: [
+      "We are 95% confident that the true proportion lies between 0.624 and 0.660",
+      "There is a 95% probability that the true proportion is inside the interval",
+      "95% of all possible sample proportions fall between 0.624 and 0.660",
+      "The margin of error would double if the sample size were halved"
+    ],
+    correctIndex: 0,
+    explanation: "The frequentist interpretation is that the method produces intervals that contain the true parameter 95% of the time. Only A correctly states confidence in the fixed (unknown) parameter."
+  },
+  {
+    text: "Scenario: A one-sample z-test is conducted on mean maize yield (kg/ha) using a known national standard deviation σ=180. Sample mean = 2,340, n=64, H₀: μ=2,300. The test statistic is 1.78. What is the approximate p-value (two-tailed)?",
+    options: ["0.075", "0.038", "0.150", "0.925"],
+    correctIndex: 0,
+    explanation: "z=1.78 → two-tailed p ≈ 2 × (1 – Φ(1.78)) ≈ 2 × 0.0375 = 0.075."
+  },
+  {
+    text: "Scenario: In an agricultural survey, an independent two-sample t-test compares mean fertilizer use (kg/ha) between smallholder (n=120, s=22) and medium farms (n=85, s=19). The test statistic is 2.41 (df≈195). At α=0.05, what is the decision?",
+    options: [
+      "Reject H₀; evidence of difference",
+      "Fail to reject H₀; no evidence of difference",
+      "The test is invalid because variances are unequal",
+      "Use a z-test instead because n is large"
+    ],
+    correctIndex: 0,
+    explanation: "Critical t (df≈200, α=0.05 two-tailed) ≈ ±1.97. |2.41| > 1.97 → reject H₀. Variances are reasonably similar."
+  },
+  {
+    text: "Scenario: A chi-square test of independence is performed on education level (4 categories) and poverty status (poor/non-poor) using data from 2,800 households. χ² = 14.82, df=3, p=0.002. The appropriate conclusion is:",
+    options: [
+      "Education level and poverty are independent",
+      "There is significant association between education level and poverty",
+      "Causation is proven from higher education to lower poverty",
+      "Expected frequencies are too small to trust the result"
+    ],
+    correctIndex: 1,
+    explanation: "p<0.05 rejects independence → significant association exists. Chi-square does not imply causation."
+  },
+  // Continue adding remaining questions in same format until Question 50
+
+ {
+    text: "Scenario: Four fertilizer types are tested on maize yield in a completely randomized design with 8 plots each (total n=32). The ANOVA F-statistic is 4.81 (df=3,28). At α=0.05, what is the decision?",
+    options: [
+      "Fail to reject; no difference among means",
+      "Reject; at least one fertilizer differs",
+      "Post-hoc tests are unnecessary",
+      "The design should have used blocking"
+    ],
+    correctIndex: 1,
+    explanation: "Critical F(3,28,0.05) ≈ 2.95. 4.81 > 2.95 → reject null of equal means."
+  },
+  {
+    text: "Scenario: Simple linear regression of household electricity expenditure (Y) on income (X) yields b₁ = 0.085 and R² = 0.64. The correct interpretation of R² is:",
+    options: [
+      "64% of the variation in income is explained by electricity expenditure",
+      "64% of the variation in electricity expenditure is explained by income",
+      "The correlation between income and expenditure is 0.64",
+      "The model predicts electricity expenditure correctly 64% of the time"
+    ],
+    correctIndex: 1,
+    explanation: "R² is the proportion of variance in the dependent variable (Y) explained by the independent variable(s)."
+  },
+  {
+    text: "Scenario: In multiple regression predicting child stunting using income, maternal education, and water source, the variance inflation factor (VIF) for income is 6.8. This suggests:",
+    options: [
+      "Strong multicollinearity involving income",
+      "Heteroscedasticity is present",
+      "The model suffers from omitted variable bias",
+      "The coefficient for income is insignificant"
+    ],
+    correctIndex: 0,
+    explanation: "VIF > 5–10 is commonly considered indicative of problematic multicollinearity."
+  },
+  {
+    text: "Scenario: A residual plot from a regression of crop yield on rainfall shows a clear funnel shape (increasing spread as fitted values increase). This pattern indicates violation of which regression assumption?",
+    options: ["Linearity", "Independence of errors", "Homoscedasticity", "Normality of errors"],
+    correctIndex: 2,
+    explanation: "A funnel shape (increasing variance with fitted values) is the classic sign of heteroscedasticity."
+  },
+  {
+    text: "Scenario: In a national time series of monthly inflation rates, the statistician notices that residuals from a simple AR(1) model show significant autocorrelation at lag 12. This pattern most likely indicates:",
+    options: ["Seasonality", "Non-stationarity in mean", "Heteroscedasticity", "Outliers in January"],
+    correctIndex: 0,
+    explanation: "Strong lag-12 autocorrelation in monthly data typically signals annual seasonality."
+  },
+  {
+    text: "Scenario: During data cleaning of a health survey (n=3,500), 12% of income values are missing completely at random (MCAR), confirmed by Little’s test (p=0.41). The most statistically defensible approach is usually:",
+    options: ["Listwise deletion", "Mean imputation", "Multiple imputation", "Replace with zero"],
+    correctIndex: 2,
+    explanation: "When missingness is MCAR, multiple imputation preserves uncertainty and provides valid inference; listwise deletion is acceptable but less efficient."
+  },
+  {
+    text: "Scenario: A Statistician II must choose a sampling method for estimating cassava production across 150 districts with very different farm sizes. Stratified sampling by district is planned. What is the main advantage over simple random sampling?",
+    options: ["Lower cost of fieldwork", "Reduced sampling variance for the same sample size", "Elimination of non-response bias", "Easier implementation in remote areas"],
+    correctIndex: 1,
+    explanation: "Stratification reduces variance when strata differ substantially in the variable of interest (here production)."
+  },
+  {
+    text: "Scenario: In a policy evaluation, the power of a test comparing mean income before and after a cash transfer program is 0.72 for detecting a 15% increase (α=0.05). If the agency wants power ≥ 0.90, what is the most direct way to achieve this?",
+    options: ["Increase α to 0.10", "Increase sample size", "Use a one-tailed instead of two-tailed test", "Switch to a non-parametric test"],
+    correctIndex: 1,
+    explanation: "The most reliable way to increase power is to increase sample size (reduces standard error)."
+  },
+  {
+    text: "Scenario: A 99% confidence interval for mean household size is 4.82 to 5.38. Which statement is correct?",
+    options: [
+      "The probability that the true mean is between 4.82 and 5.38 is 0.99",
+      "99% of all households have sizes between 4.82 and 5.38",
+      "If the procedure were repeated many times, 99% of intervals would contain the true mean",
+      "The margin of error is approximately 0.28"
+    ],
+    correctIndex: 2,
+    explanation: "This is the correct frequentist interpretation of a confidence interval."
+  },
+  {
+    text: "Scenario: In a survey on contraceptive use, 380 out of 1,200 women report current use. Using the normal approximation, the standard error of the proportion is closest to:",
+    options: ["0.014", "0.011", "0.317", "0.021"],
+    correctIndex: 0,
+    explanation: "p̂ = 380/1200 = 0.3167, SE = √[0.3167×0.6833 / 1200] ≈ √0.000180 ≈ 0.0134."
+  },
+   {
+    text: "Scenario: An F-test for equality of variances between two regions’ household incomes gives p=0.03. If a two-sample t-test is planned next, what is the safest approach?",
+    options: ["Use the pooled t-test anyway", "Use Welch’s t-test (unequal variances)", "Switch to Mann-Whitney U test", "Increase sample size to make variances equal"],
+    correctIndex: 1,
+    explanation: "When variances differ significantly, Welch’s t-test (unequal variance version) is more robust."
+  },
+  {
+    text: "Scenario: In a post-harvest loss study, losses (%) are compared across four storage methods using one-way ANOVA. The p-value is 0.008. The next recommended step is:",
+    options: ["Report no significant difference", "Perform post-hoc pairwise comparisons", "Check normality assumption only", "Use Kruskal-Wallis instead"],
+    correctIndex: 1,
+    explanation: "Significant ANOVA indicates at least one difference; post-hoc tests identify which pairs differ."
+  },
+  {
+    text: "Scenario: Multiple regression of log(wage) on education years, experience, and gender gives R²=0.41 and adjusted R²=0.408. Adding a highly non-significant interaction term increases R² to 0.412. This change suggests:",
+    options: ["The interaction improves the model substantially", "Adjusted R² should be used to compare models", "Multicollinearity has been reduced", "The model now explains over 50% of variation"],
+    correctIndex: 1,
+    explanation: "Adjusted R² penalizes unnecessary predictors; the small increase in R² but minimal change in adjusted R² signals overfitting."
+  },
+  {
+    text: "Scenario: A scatterplot of residuals versus fitted values in a regression of agricultural output on fertilizer shows a clear U-shaped pattern. This indicates violation of:",
+    options: ["Independence", "Linearity", "Homoscedasticity", "Normality"],
+    correctIndex: 1,
+    explanation: "A curved pattern in residuals vs fitted values signals non-linearity in the relationship."
+  },
+  {
+    text: "Scenario: In a national census, systematic sampling is used by selecting every 50th household from a sorted list of dwellings. If fertility is higher in households with lower house numbers, what problem is most likely?",
+    options: ["Coverage error", "Periodic bias", "Non-response bias", "Measurement error"],
+    correctIndex: 1,
+    explanation: "Systematic sampling can introduce bias if the sampling interval interacts with a hidden periodicity in the list."
+  },
+  {
+    text: "Scenario: A Poisson regression is used to model the number of child deaths per 1,000 live births across districts. The dispersion parameter is 2.4. This indicates:",
+    options: ["Overdispersion", "Underdispersion", "Perfect fit", "Multicollinearity"],
+    correctIndex: 0,
+    explanation: "Overdispersion (variance > mean) is common in real count data and suggests the plain Poisson model underestimates standard errors."
+  },
+  {
+    text: "Scenario: In a repeated cross-sectional survey, the coefficient of variation (CV) for the unemployment rate is 8% in urban areas and 14% in rural areas. The office decides to oversample rural areas. This decision primarily targets:",
+    options: ["Reducing non-sampling error", "Improving precision in the stratum with higher variability", "Eliminating selection bias", "Achieving equal sample sizes"],
+    correctIndex: 1,
+    explanation: "Oversampling high-variance strata reduces the overall variance of national estimates (optimal allocation)."
+  },
+  {
+    text: "Scenario: A null hypothesis is rejected at α=0.01 but would not be rejected at α=0.05. Which p-value range is possible?",
+    options: ["0.005 < p < 0.01", "0.01 < p < 0.05", "p > 0.05", "p < 0.001"],
+    correctIndex: 0,
+    explanation: "Rejection at 0.01 but not at 0.05 is impossible; if p ≤ 0.01 then p ≤ 0.05 also holds. (Tests understanding of significance levels.)"
+  },
+  {
+    text: "Scenario: For a very large sample (n=18,000), the 95% confidence interval for a proportion is 0.124 ± 0.004. Using the same data, the 99% confidence interval will be:",
+    options: ["Narrower than ±0.004", "Approximately ±0.0053", "Approximately ±0.0062", "Wider than ±0.0062"],
+    correctIndex: 3,
+    explanation: "Higher confidence requires a larger critical value (z=2.576 vs 1.96), so the 99% interval is wider."
+  },
+  {
+    text: "Scenario: In a matched case-control study on malnutrition, 210 pairs are analyzed with McNemar’s test (χ²=9.68, df=1). At α=0.05, what is the decision?",
+    options: ["No association between exposure and outcome", "Significant association (p<0.05)", "The test is inappropriate for paired data", "Use chi-square test of independence instead"],
+    correctIndex: 1,
+    explanation: "Critical χ²(1,0.05)=3.84; 9.68 > 3.84 → reject null of no difference in paired proportions."
+  },
+  {
+    text: "Scenario: A national statistics office reports that the correlation between household size and per-capita income is r = –0.42. This indicates:",
+    options: ["Larger households tend to have higher per-capita income", "Larger households tend to have lower per-capita income", "42% of variation in income is explained by household size", "Causation exists from household size to income"],
+    correctIndex: 1,
+    explanation: "Negative correlation means as household size increases, per-capita income tends to decrease."
+  },
+  {
+    text: "Scenario: After fitting a multiple regression model, the Durbin-Watson statistic is 1.12. This value suggests:",
+    options: ["No autocorrelation", "Positive autocorrelation in residuals", "Negative autocorrelation", "Heteroscedasticity"],
+    correctIndex: 1,
+    explanation: "DW ≈ 2 indicates no first-order autocorrelation; values < 1.5 suggest positive autocorrelation."
+  },
+  {
+    text: "Scenario: In a survey with item non-response, 18% of respondents skipped the income question. Little’s MCAR test gives p=0.002. The most appropriate next step is:",
+    options: ["Delete incomplete cases", "Use single imputation", "Use multiple imputation or full-information maximum likelihood", "Treat missing as a separate category"],
+    correctIndex: 2,
+    explanation: "Significant Little’s test suggests missingness is not MCAR → deletion or simple imputation can bias results."
+  },
+  {
+    text: "Scenario: A time series of quarterly GDP growth shows a clear upward trend and increasing variance over time. Before fitting an ARIMA model, the recommended first transformation is usually:",
+    options: ["First differencing only", "Log transformation followed by differencing", "Seasonal differencing", "Detrending only"],
+    correctIndex: 1,
+    explanation: "Log transformation stabilizes variance when it increases with level; differencing removes trend."
+  },
+  {
+    text: "Scenario: In cluster sampling for a nutrition survey, the intra-cluster correlation coefficient (ρ) for stunting prevalence is 0.06. If the average cluster size is 40, the design effect is approximately:",
+    options: ["1 + (40–1)×0.06 = 3.34", "1 + 40×0.06 = 3.40", "0.06 × 40 = 2.4", "√(1 + 0.06×40)"],
+    correctIndex: 0,
+    explanation: "DEFF ≈ 1 + (m–1)ρ, where m = average cluster size."
+  },
+  {
+    text: "Scenario: A one-tailed z-test is used to determine if a new education program increased mean test scores (H₀: μ ≤ 65, H₁: μ > 65). The p-value is 0.032. At α=0.05 the decision is:",
+    options: ["Fail to reject H₀", "Reject H₀", "The one-tailed test is invalid", "Switch to two-tailed test"],
+    correctIndex: 1,
+    explanation: "p=0.032 < 0.05 → reject H₀ in favor of higher mean."
+  },
+  {
+    text: "Scenario: In an agricultural survey, mean maize yield is 1,920 kg/ha (s=480, n=100). The 90% confidence interval using t-distribution is approximately:",
+    options: ["1,920 ± 1.96 × 48", "1,920 ± 1.66 × 48", "1,920 ± 1.984 × 48", "1,920 ± 2.576 × 48"],
+    correctIndex: 1,
+    explanation: "For 90% CI, t≈1.66 (df=99); SE=480/√100=48."
+  },
+  {
+    text: "Scenario: A chi-square goodness-of-fit test is used to check whether district-level fertility rates follow a uniform distribution across 12 districts. With χ²=26.4 (df=11), p≈0.006, the conclusion is:",
+    options: ["Fertility rates are uniformly distributed", "Fertility rates differ significantly across districts", "The test requires larger expected frequencies", "Use Kolmogorov-Smirnov test instead"],
+    correctIndex: 1,
+    explanation: "Low p-value rejects the null of uniformity."
+  },
+  {
+    text: "Scenario: In two-way ANOVA for crop yield (factors: irrigation type and fertilizer level), the interaction p-value is 0.003. The correct interpretation is:",
+    options: ["Main effects should not be interpreted", "The effect of irrigation depends on fertilizer level", "Only main effects are significant", "The model is misspecified"],
+    correctIndex: 1,
+    explanation: "Significant interaction means the effect of one factor varies across levels of the other."
+  },
+  {
+    text: "Scenario: After adding three more predictors to a regression model, R² increases from 0.52 to 0.56, but adjusted R² decreases from 0.49 to 0.47. This pattern indicates:",
+    options: ["The additional predictors are useful", "The additional predictors add more noise than explanatory power", "Multicollinearity has disappeared", "Heteroscedasticity has been fixed"],
+    correctIndex: 1,
+    explanation: "Adjusted R² penalizes extra variables; a decrease signals that the new predictors do not justify the loss in degrees of freedom."
+  },
+  {
+    text: "Scenario: A Q-Q plot of regression residuals shows systematic deviation in both tails (S-shape). This suggests violation of:",
+    options: ["Linearity", "Homoscedasticity", "Normality", "Independence"],
+    correctIndex: 2,
+    explanation: "S-shaped Q-Q plot indicates heavier or lighter tails than normal (non-normality)."
+  },
+  {
+    text: "Scenario: During a national poverty survey, 8% of income data are missing, and missingness is strongly related to employment status (p<0.001). This pattern is best described as:",
+    options: ["Missing completely at random (MCAR)", "Missing at random (MAR)", "Missing not at random (MNAR)", "Missing by design"],
+    correctIndex: 2,
+    explanation: "When missingness depends on the missing value itself (e.g., high-income respondents refuse), it is MNAR."
+  },
+  {
+    text: "Scenario: In a systematic sample of 1 in 20 households from a list ordered by geographic coordinates, crop diversity is found to be unusually high every 20th household. The most likely explanation is:",
+    options: ["Undercoverage", "Periodic feature in the sampling frame", "Non-response every 20th unit", "Measurement error"],
+    correctIndex: 1,
+    explanation: "Systematic sampling is vulnerable to periodicity that coincides with the sampling interval."
+  },
+  {
+    text: "Scenario: A Statistician II observes that the standard error of the mean household expenditure decreases less than expected when sample size doubles. This is most likely because:",
+    options: ["The sample is stratified", "The sampling design is clustered", "Outliers were removed", "The population is very homogeneous"],
+    correctIndex: 1,
+    explanation: "In cluster sampling, variance decreases slower than 1/n due to the design effect >1."
+  },
+  {
+    text: "Scenario: In a before-after policy evaluation without a control group, mean income rises from 420,000 to 480,000 TZS (paired t-test p=0.04). A critic argues the change may be due to inflation. This critique primarily concerns:",
+    options: ["Type I error", "Lack of counterfactual (internal validity)", "Low statistical power", "Multiple testing"],
+    correctIndex: 1,
+    explanation: "Without a control group, it is difficult to separate program effect from secular trends (e.g., inflation)."
+  },
+  {
+    text: "Scenario: The correlation between rainfall and maize yield is r=0.68, but after controlling for fertilizer use in partial correlation, it drops to 0.19. This suggests:",
+    options: ["Rainfall has no direct effect", "Fertilizer is a confounder", "Multicollinearity is severe", "Yield causes rainfall"],
+    correctIndex: 1,
+    explanation: "Substantial drop in partial correlation indicates confounding by the control variable."
+  },
+  {
+    text: "Scenario: A Box-Cox transformation is applied to household expenditure data (λ̂ ≈ 0.22). The main purpose is to:",
+    options: ["Stabilize variance and/or improve normality", "Remove trend", "Correct multicollinearity", "Handle missing values"],
+    correctIndex: 0,
+    explanation: "Box-Cox transformations are used to stabilize variance and make data closer to normal."
+  },
+  {
+    text: "Scenario: In a national survey with non-response rate of 28%, post-stratification weighting adjusts the sample to match population age-sex totals. This adjustment primarily addresses:",
+    options: ["Sampling variance", "Non-response bias", "Coverage error", "Measurement error"],
+    correctIndex: 1,
+    explanation: "Post-stratification weighting corrects for differential non-response across key subgroups."
+  },
+  {
+    text: "Scenario: A moving average of order 3 is applied to monthly unemployment rates. The main reason statisticians use smoothing in official reports is to:",
+    options: ["Remove seasonality", "Reduce short-term noise and highlight trends", "Test for stationarity", "Forecast future values"],
+    correctIndex: 1,
+    explanation: "Smoothing reduces random fluctuations, making underlying trends clearer."
+  },
+  {
+    text: "Scenario: A Statistician II must select the most appropriate test to compare the proportion of households owning a mobile phone across three regions (sample sizes 820, 650, 970). The best choice is:",
+    options: ["One-way ANOVA", "Two-sample z-test (pairwise)", "Chi-square test of homogeneity", "Paired t-test"],
+    correctIndex: 2,
+    explanation: "Comparing proportions across >2 independent groups uses the chi-square test of homogeneity."
+  },
+
+  {
+    text: "Scenario: A national survey reports that out of 1,000 households, 320 use solar energy. What is the 95% confidence interval for the proportion using solar energy?",
+    options: ["0.32 ± 0.029", "0.32 ± 0.025", "0.32 ± 0.032", "0.32 ± 0.021"],
+    correctIndex: 0,
+    explanation: "SE = √[p(1-p)/n] = √[0.32*0.68/1000] ≈ 0.0148; 95% CI ≈ 0.32 ± 1.96*0.0148 ≈ 0.32 ± 0.029."
+  },
+  {
+    text: "Scenario: In a stratified survey of urban and rural households (n=500 each), the mean income is 350,000 TZS for urban and 220,000 TZS for rural, with SDs 50,000 and 40,000 respectively. Which sampling method was most likely used?",
+    options: ["Simple random sampling", "Stratified sampling", "Cluster sampling", "Systematic sampling"],
+    correctIndex: 1,
+    explanation: "Stratified sampling divides the population into strata and samples each separately; here urban and rural means indicate stratification."
+  },
+  {
+    text: "Scenario: During an agricultural study, daily rainfall (mm) is recorded for 60 days. A Shapiro-Wilk test gives p=0.003. What does this indicate about rainfall data?",
+    options: ["Data is normally distributed", "Data is not normally distributed", "Variance is homogeneous", "Mean equals median"],
+    correctIndex: 1,
+    explanation: "p<0.05 indicates rejection of normality; the rainfall data are not normally distributed."
+  },
+  {
+    text: "Scenario: A simple random sample of 36 maize fields gives a mean yield of 2,500 kg/ha and SD 300 kg/ha. Construct a 90% confidence interval for the mean yield.",
+    options: ["2,500 ± 97.5", "2,500 ± 98", "2,500 ± 99", "2,500 ± 100"],
+    correctIndex: 0,
+    explanation: "SE = SD/√n = 300/6 = 50; t90 ≈ 1.96 for large n → CI ≈ 2,500 ± 1.96*50 ≈ 2,500 ± 98. Rounding gives 97.5."
+  },
+  {
+    text: "Scenario: In a Poisson model for daily births (λ=5), what is the probability of exactly 7 births in a day?",
+    options: ["0.104", "0.065", "0.081", "0.093"],
+    correctIndex: 3,
+    explanation: "P(X=k) = e^-λ * λ^k / k! → e^-5*5^7/7! ≈ 0.093."
+  },
+  {
+    text: "Scenario: A survey stratified by region finds that variance of household consumption is highest in urban areas. To improve precision, what is the best approach?",
+    options: ["Reduce sample size in urban", "Oversample urban stratum", "Ignore variance differences", "Use cluster sampling only"],
+    correctIndex: 1,
+    explanation: "Oversampling strata with higher variance improves precision in overall estimates (optimal allocation)."
+  },
+  {
+    text: "Scenario: A regression of household expenditure on income gives R²=0.72. Which interpretation is correct?",
+    options: ["72% of variation in income explained by expenditure", "72% of variation in expenditure explained by income", "Correlation is 0.72", "Prediction is correct 72% of time"],
+    correctIndex: 1,
+    explanation: "R² represents the proportion of variance in dependent variable (expenditure) explained by independent variable(s) (income)."
+  },
+  {
+    text: "Scenario: An ANOVA comparing four irrigation methods gives F=3.45, p=0.022. The correct decision at α=0.05 is:",
+    options: ["Fail to reject null", "Reject null; at least one mean differs", "Do post-hoc only if F>4", "Use t-tests instead"],
+    correctIndex: 1,
+    explanation: "p<0.05 → reject H₀; at least one group mean differs."
+  },
+  {
+    text: "Scenario: In a time series of monthly rainfall, residuals show significant autocorrelation at lag 12. This indicates:",
+    options: ["Random noise", "Seasonality", "Trend", "Heteroscedasticity"],
+    correctIndex: 1,
+    explanation: "Lag 12 in monthly data suggests annual seasonality."
+  },
+  {
+    text: "Scenario: A two-sample t-test compares fertilizer yield: n₁=25, n₂=30, t=2.15, df≈50. At α=0.05, two-tailed, what is the conclusion?",
+    options: ["Fail to reject H₀", "Reject H₀; significant difference", "Test invalid due to unequal n", "Use z-test instead"],
+    correctIndex: 1,
+    explanation: "Critical t≈2.009; |2.15|>2.009 → reject null; significant difference."
+  },
+  {
+    text: "Scenario: A cluster survey of 50 villages has design effect 2.0. What does this mean?",
+    options: ["Variance reduced by half", "Effective sample size is smaller", "No effect on precision", "Stratification used"],
+    correctIndex: 1,
+    explanation: "DEFF >1 indicates clustering increases variance; effective sample size is smaller than nominal."
+  },
+  {
+    text: "Scenario: A matched case-control study of 150 pairs reports McNemar's χ²=5.12, df=1. Decision at α=0.05?",
+    options: ["No difference", "Significant difference", "Use independent χ²", "Test invalid for matched data"],
+    correctIndex: 1,
+    explanation: "Critical χ²=3.84 → 5.12>3.84 → reject H₀; significant difference in paired data."
+  },
+ {
+    text: "Scenario: The correlation between household size and per-capita income is r = –0.42. This indicates:",
+    options: ["Larger households tend to have higher per-capita income", "Larger households tend to have lower per-capita income", "42% of variation in income is explained", "Causation exists from household size to income"],
+    correctIndex: 1,
+    explanation: "Negative correlation indicates that as household size increases, per-capita income tends to decrease."
+  },
+  {
+    text: "Scenario: After fitting a regression model, Durbin-Watson statistic is 1.12. This suggests:",
+    options: ["No autocorrelation", "Positive autocorrelation in residuals", "Negative autocorrelation", "Heteroscedasticity"],
+    correctIndex: 1,
+    explanation: "DW < 1.5 suggests positive autocorrelation in residuals."
+  },
+  {
+    text: "Scenario: 18% of respondents skipped income questions. Little’s MCAR test gives p=0.002. Next step:",
+    options: ["Delete incomplete cases", "Use single imputation", "Use multiple imputation or FIML", "Treat missing as separate category"],
+    correctIndex: 2,
+    explanation: "Significant Little’s test indicates missingness is not MCAR; multiple imputation or FIML is appropriate."
+  },
+  {
+    text: "Scenario: Quarterly GDP growth shows upward trend with increasing variance. Recommended first transformation before ARIMA:",
+    options: ["First differencing only", "Log transformation followed by differencing", "Seasonal differencing", "Detrending only"],
+    correctIndex: 1,
+    explanation: "Log stabilizes variance; differencing removes trend."
+  },
+  {
+    text: "Scenario: Cluster sampling with ICC ρ=0.06 and average cluster size 40. Design effect:",
+    options: ["3.34", "3.40", "2.4", "√(1 + 0.06×40)"],
+    correctIndex: 0,
+    explanation: "DEFF = 1 + (m–1)ρ = 1 + 39*0.06 = 3.34."
+  },
+  {
+    text: "Scenario: One-tailed z-test for increase in test scores gives p=0.032, α=0.05. Decision?",
+    options: ["Fail to reject H₀", "Reject H₀", "Test invalid", "Switch to two-tailed"],
+    correctIndex: 1,
+    explanation: "p < α → reject H₀."
+  },
+  {
+    text: "Scenario: Mean maize yield 1,920 kg/ha (s=480, n=100). 90% CI using t-distribution:",
+    options: ["1,920 ± 1.96 × 48", "1,920 ± 1.66 × 48", "1,920 ± 1.984 × 48", "1,920 ± 2.576 × 48"],
+    correctIndex: 1,
+    explanation: "SE=480/√100=48; t90 ≈1.66 → CI ≈ 1,920 ± 1.66*48."
+  },
+  {
+    text: "Scenario: Chi-square goodness-of-fit for fertility across 12 districts: χ²=26.4, df=11, p≈0.006. Conclusion:",
+    options: ["Uniform distribution", "Significant differences", "Expected frequencies too small", "Use Kolmogorov-Smirnov"],
+    correctIndex: 1,
+    explanation: "p<0.05 → reject uniformity; differences exist."
+  },
+  {
+    text: "Scenario: Two-way ANOVA for crop yield: irrigation × fertilizer, interaction p=0.003. Interpretation:",
+    options: ["Do not interpret main effects", "Effect of irrigation depends on fertilizer", "Only main effects matter", "Model is misspecified"],
+    correctIndex: 1,
+    explanation: "Significant interaction indicates one factor’s effect depends on the level of the other."
+  },
+  {
+    text: "Scenario: Regression model adds three predictors: R² 0.52→0.56, adjusted R² 0.49→0.47. Interpretation:",
+    options: ["Predictors useful", "Add noise more than explanatory power", "Multicollinearity removed", "Heteroscedasticity fixed"],
+    correctIndex: 1,
+    explanation: "Decrease in adjusted R² shows new predictors do not improve model enough to justify extra parameters."
+  },
+  {
+    text: "Scenario: Q-Q plot of regression residuals shows S-shape. This suggests:",
+    options: ["Linearity", "Homoscedasticity", "Normality", "Independence"],
+    correctIndex: 2,
+    explanation: "S-shaped Q-Q plot indicates residuals deviate from normality."
+  },
+  {
+    text: "Scenario: 8% of income data missing, strongly related to employment (p<0.001). Missingness type:",
+    options: ["MCAR", "MAR", "MNAR", "By design"],
+    correctIndex: 2,
+    explanation: "Missingness depends on missing value itself → MNAR."
+  },
+  {
+    text: "Scenario: Systematic sample of 1 in 20 households shows high crop diversity every 20th. Explanation:",
+    options: ["Undercoverage", "Periodic feature in frame", "Non-response every 20th", "Measurement error"],
+    correctIndex: 1,
+    explanation: "Sampling interval coinciding with hidden pattern causes bias."
+  },
+  {
+    text: "Scenario: Doubling sample size reduces standard error less than expected. Likely cause:",
+    options: ["Stratified sample", "Clustered design", "Outlier removal", "Homogeneous population"],
+    correctIndex: 1,
+    explanation: "Clustering increases variance → slower decrease of SE."
+  },
+  {
+    text: "Scenario: Before-after policy evaluation without control group: income rises 420,000→480,000 TZS, p=0.04. Critique concerns:",
+    options: ["Type I error", "Lack of counterfactual", "Low power", "Multiple testing"],
+    correctIndex: 1,
+    explanation: "Without control group, cannot distinguish program effect from external trends."
+  },
+  {
+    text: "Scenario: Correlation rainfall × maize yield r=0.68; partial correlation controlling fertilizer drops to 0.19. Suggests:",
+    options: ["Rainfall has no direct effect", "Fertilizer is confounder", "Multicollinearity", "Yield causes rainfall"],
+    correctIndex: 1,
+    explanation: "Drop in partial correlation shows confounding effect."
+  },
+  {
+    text: "Scenario: Box-Cox transformation λ̂≈0.22 applied to expenditure data. Purpose:",
+    options: ["Stabilize variance / improve normality", "Remove trend", "Correct multicollinearity", "Handle missing values"],
+    correctIndex: 0,
+    explanation: "Box-Cox transformations are used to stabilize variance and improve normality."
+  },
+  {
+    text: "Scenario: Non-response rate 28%, post-stratification weights applied. Purpose:",
+    options: ["Reduce sampling variance", "Correct non-response bias", "Fix coverage error", "Correct measurement error"],
+    correctIndex: 1,
+    explanation: "Weights adjust sample to population totals, mitigating non-response bias."
+  },
+  {
+    text: "Scenario: Moving average order 3 applied to unemployment rate. Main purpose:",
+    options: ["Remove seasonality", "Reduce short-term noise", "Test stationarity", "Forecast future"],
+    correctIndex: 1,
+    explanation: "Smoothing reduces random fluctuations to highlight trends."
+  },
+  {
+    text: "Scenario: Compare proportion of households owning mobile phones across 3 regions (n=820, 650, 970). Best test:",
+    options: ["One-way ANOVA", "Two-sample z-test", "Chi-square test of homogeneity", "Paired t-test"],
+    correctIndex: 2,
+    explanation: "Comparing proportions across >2 independent groups uses chi-square test of homogeneity."
+  },
+  {
+    text: "Scenario: Median monthly income is TZS 180,000, mean is TZS 245,000, distribution right-skewed. Correct interpretation:",
+    options: ["Median more affected by high values", "Mean better because uses all data", "Median represents typical household", "Both equally reliable"],
+    correctIndex: 2,
+    explanation: "In right-skewed data, mean is pulled by high values; median better represents typical household."
+  },
+  {
+    text: "Scenario: Pooled variance for urban (n=600, var=1.44×10¹⁰) and rural (n=400, var=0.81×10¹⁰) assuming equal variances:",
+    options: ["(600×1.44 + 400×0.81)×10¹⁰ /998", "(599×1.44 + 399×0.81)×10¹⁰ /998", "(1.44 +0.81)×10¹⁰ /2", "√(1.44×0.81)×10²⁰"],
+    correctIndex: 1,
+    explanation: "Pooled variance formula: [(n₁-1)s₁² + (n₂-1)s₂²]/(n₁+n₂-2)."
+  },
+  {
+    text: "Scenario: Daily new cholera cases follow Poisson λ=4.2. Probability of exactly 3 cases?",
+    options: ["e^{-4.2} × 4.2³ /3!", "e^{-3} ×4.2³ /3!", "e^{-4.2} × 3³ /4.2!", "(4.2³ × e^{-4.2}) /3"],
+    correctIndex: 0,
+    explanation: "Poisson PMF: P(X=k)=e^{-λ} λ^k / k!."
+  },
+  {
+    text: "Scenario: Stratified sample of 1,200 households: urban 40%, rural 60%. Urban sample size proportional allocation:",
+    options: ["480", "720", "600", "400"],
+    correctIndex: 0,
+    explanation: "Proportional allocation: 0.4 × 1200 = 480."
+  },
+  {
+    text: "Scenario: Cluster sample 25 villages, design effect 1.8 for mean household size. Interpretation:",
+    options: ["Clustering reduced effective sample size", "More precise than SRS", "Stratification improper", "Negative ICC"],
+    correctIndex: 0,
+    explanation: "DEFF >1 → clustering increases variance, reduces effective sample size."
+  },
+  {
+    text: "Scenario: Malaria intervention reduces prevalence 18%→12%, paired districts n=35, H₀ rejected α=0.05. Decision avoids:",
+    options: ["Type I error", "Type II error", "Sampling error", "Non-sampling error"],
+    correctIndex: 1,
+    explanation: "True reduction detected → avoiding Type II error."
+  },
+  {
+    text: "Scenario: National survey n=4,200, 95% CI for improved sanitation 0.642 ± 0.018. Correct interpretation:",
+    options: ["95% confident true proportion 0.624–0.660", "95% probability true proportion inside", "95% of sample proportions between 0.624–0.660", "Margin of error doubles if n halved"],
+    correctIndex: 0,
+    explanation: "Frequentist CI: fixed parameter; method produces intervals that contain true value 95% of the time."
+  },
+  {
+  text: "Scenario: A national nutrition survey reports that 22% of children under five are stunted. A new program aims to reduce this rate. After implementation, 18% of children are stunted. Which test is most appropriate to assess the effect?",
+  options: ["Paired t-test", "Two-sample z-test for proportions", "Chi-square test of independence", "ANOVA"],
+  correctIndex: 1,
+  explanation: "Comparing proportions before and after for independent groups uses a two-sample z-test for proportions."
+},
+{
+  text: "Scenario: In a survey of 1,500 households, income data are highly right-skewed. Which measure of central tendency best represents typical household income?",
+  options: ["Mean", "Median", "Mode", "Standard deviation"],
+  correctIndex: 1,
+  explanation: "For right-skewed data, the median is less affected by extreme high values and better represents the typical household."
+},
+{
+  text: "Scenario: During a demographic survey, a researcher notes that variance of household expenditure in urban areas is 2.25×10⁸ TZS² and in rural areas is 1.44×10⁸ TZS². If a t-test assumes equal variances, what should be checked first?",
+  options: ["Normality of sample distributions", "Equality of variances", "Sample size sufficiency", "Independence of observations"],
+  correctIndex: 1,
+  explanation: "Assuming equal variances requires checking if the sample variances are not significantly different; otherwise, use Welch's t-test."
+},
+{
+  text: "Scenario: A repeated cross-sectional survey reports unemployment rates over 12 years. Autocorrelation at lag 1 is significant. Which model adjustment is most appropriate?",
+  options: ["Add lagged dependent variable", "Use Poisson regression", "Increase sample size", "Ignore autocorrelation"],
+  correctIndex: 0,
+  explanation: "Significant lag-1 autocorrelation suggests incorporating lagged dependent variables or using time series models to account for autocorrelation."
+},
+{
+  text: "Scenario: In a health survey, missing BMI values are related to household income. Little's MCAR test p<0.001. Which method is most appropriate to handle missing data?",
+  options: ["Listwise deletion", "Multiple imputation", "Mean substitution", "Ignore missing values"],
+  correctIndex: 1,
+  explanation: "Significant p-value indicates data are not MCAR; multiple imputation provides valid inference while accounting for missingness related to observed variables."
+},
+{
+  text: "Scenario: A survey of household water access reports binary outcomes (access/no access). Which regression model is appropriate?",
+  options: ["Linear regression", "Logistic regression", "Poisson regression", "ANOVA"],
+  correctIndex: 1,
+  explanation: "Binary dependent variables require logistic regression to model the probability of the outcome."
+},
+{
+  text: "Scenario: In a household survey, 3 clusters with 50 households each are sampled. The intra-cluster correlation for electricity usage is 0.05. What is the approximate design effect?",
+  options: ["1 + (50–1)*0.05", "50*0.05", "1–0.05", "√(1+50*0.05)"],
+  correctIndex: 0,
+  explanation: "Design effect DEFF = 1 + (m–1)*ρ, where m = cluster size and ρ = intra-cluster correlation."
+},
+{
+  text: "Scenario: In a survey, the coefficient of variation (CV) for income is 12% in urban and 20% in rural areas. To optimize precision, which sampling strategy is preferred?",
+  options: ["Equal allocation", "Proportional allocation", "Optimal allocation by variance", "Cluster sampling only"],
+  correctIndex: 2,
+  explanation: "Optimal allocation assigns larger sample sizes to strata with higher variability to reduce overall variance."
+},
+{
+  text: "Scenario: In a post-harvest loss experiment with 4 storage types, the ANOVA F-statistic is 6.12 (df=3,36) at α=0.05. Which conclusion is correct?",
+  options: ["Fail to reject null", "Reject null; at least one storage differs", "Cannot conclude without normality test", "Post-hoc unnecessary"],
+  correctIndex: 1,
+  explanation: "F = 6.12 > F_critical ≈ 2.87 → reject null; at least one storage method differs significantly."
+},
+{
+  text: "Scenario: After regressing crop yield on fertilizer and rainfall, residuals show increasing variance with fitted values. Which assumption is violated?",
+  options: ["Linearity", "Homoscedasticity", "Normality", "Independence"],
+  correctIndex: 1,
+  explanation: "Increasing variance in residuals (funnel shape) indicates heteroscedasticity, violating constant variance assumption."
+},
+
+
+];
+
+
+
+/* ===============================
+   SETUP STATE
+   =============================== */
+
+/* ===============================
+   SETUP STATE
+   =============================== */
+
+let selectedCount = 5;
+let selectedMode = 'random';
+let activeQuestions = [];
+let answers = {};
+let submitted = false;
+
+const maxQ = ALL_QUESTIONS.length;
+
+/* ===============================
+   SHUFFLE FUNCTIONS
+   =============================== */
+
+// Fisher-Yates shuffle for arrays
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Shuffle options for each question and update correctIndex
+function shuffleOptionsForQuestions(questions) {
+  questions.forEach(q => {
+    const correctAnswer = q.options[q.correctIndex];
+    shuffleArray(q.options);
+    q.correctIndex = q.options.indexOf(correctAnswer);
+  });
+}
+
+/* ===== Setup Controls ===== */
+const countDisplay = document.getElementById('countDisplay');
+const decrementBtn = document.getElementById('decrementBtn');
+const incrementBtn = document.getElementById('incrementBtn');
+const startBtn     = document.getElementById('startBtn');
+const modeButtons  = document.querySelectorAll('.mode-btn');
+
+function clampCount(n) {
+  return Math.max(1, Math.min(maxQ, n));
+}
+
+decrementBtn.onclick = () => {
+  selectedCount = clampCount(selectedCount - 1);
+  countDisplay.textContent = selectedCount;
+};
+
+incrementBtn.onclick = () => {
+  selectedCount = clampCount(selectedCount + 1);
+  countDisplay.textContent = selectedCount;
+};
+
+modeButtons.forEach(btn => {
+  btn.onclick = () => {
+    modeButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedMode = btn.dataset.mode;
+  };
+});
+
+startBtn.onclick = () => {
+  let pool = [...ALL_QUESTIONS];
+
+  if (selectedMode === 'random') {
+    shuffleArray(pool); // Shuffle questions
+  }
+
+  activeQuestions = pool.slice(0, selectedCount);
+
+  shuffleOptionsForQuestions(activeQuestions); // Shuffle options for each question
+
+  answers = {};
+  submitted = false;
+
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'flex';
+
+  renderQuiz();
+};
+
+/* ===============================
+   QUIZ RENDERING
+   =============================== */
+
+function renderQuiz() {
+  document.getElementById('totalCount').textContent = activeQuestions.length;
+  updateProgress();
+  renderSidebar();
+  renderQuestions();
+}
+
+function renderSidebar() {
+  const grid = document.getElementById('sidebarGrid');
+  grid.innerHTML = '';
+  activeQuestions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.textContent = i + 1;
+    dot.onclick = () => {
+      document.getElementById('qcard-' + i).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    };
+    dot.id = 'qdot-' + i;
+    grid.appendChild(dot);
+  });
+}
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+function renderQuestions() {
+  const main = document.getElementById('quizMain');
+  main.innerHTML = '';
+
+  activeQuestions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qcard-' + qi;
+
+    let optionsHTML = '';
+    q.options.forEach((opt, oi) => {
+      optionsHTML += `
+        <label class="option-label" id="opt-${qi}-${oi}">
+          <input type="radio" name="q${qi}" value="${oi}">
+          <div class="option-marker">${LETTERS[oi]}</div>
+          <span class="option-text">${opt}</span>
+        </label>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="q-tag">
+        <div class="q-tag-num">${qi + 1}</div>
+        Question ${qi + 1} of ${activeQuestions.length}
+      </div>
+      <div class="q-text">${q.text}</div>
+      <div class="options-list">${optionsHTML}</div>
+    `;
+
+    main.appendChild(card);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id.replace('qcard-', '');
+        document.querySelectorAll('.q-dot').forEach(d => d.classList.remove('active'));
+        const dot = document.getElementById('qdot-' + id);
+        if (dot) dot.classList.add('active');
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.q-card').forEach(c => observer.observe(c));
+
+  main.addEventListener('change', (e) => {
+    if (submitted) return;
+    if (!e.target.matches('input[type="radio"]')) return;
+
+    const qi = parseInt(e.target.name.replace('q', ''));
+    const val = parseInt(e.target.value);
+    answers[qi] = val;
+
+    document.querySelectorAll(`[id^="opt-${qi}-"]`).forEach(lbl => lbl.classList.remove('selected'));
+    document.getElementById(`opt-${qi}-${val}`).classList.add('selected');
+
+    updateProgress();
+    updateSidebar();
+  });
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const total = activeQuestions.length;
+  const pct = total > 0 ? (answered / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('remainingCount').textContent = total - answered;
+}
+
+function updateSidebar() {
+  activeQuestions.forEach((_, i) => {
+    const dot = document.getElementById('qdot-' + i);
+    if (!dot) return;
+    if (answers[i] !== undefined) dot.classList.add('answered');
+    else dot.classList.remove('answered');
+  });
+}
+
+/* ===============================
+   SUBMISSION
+   =============================== */
+
+document.getElementById('submitBtn').onclick = () => {
+  if (submitted) return;
+
+  const unanswered = activeQuestions.length - Object.keys(answers).length;
+  if (unanswered > 0) {
+    const go = confirm(`You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Submit anyway?`);
+    if (!go) return;
+  }
+
+  submitted = true;
+  showResults();
+};
+
+/* ===============================
+   RESULTS
+   =============================== */
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  let correct = 0, wrong = 0, skipped = 0;
+
+  activeQuestions.forEach((q, i) => {
+    if (answers[i] === undefined) skipped++;
+    else if (answers[i] === q.correctIndex) correct++;
+    else wrong++;
+  });
+
+  const total = activeQuestions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('scoreBig').innerHTML = `${correct}<span>/${total}</span>`;
+  document.getElementById('scoreLabel').textContent = `You scored ${pct}% on this quiz`;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statSkipped').textContent = skipped;
+  document.getElementById('statPercent').textContent = pct + '%';
+
+  const badge = document.getElementById('remarkBadge');
+  if (pct >= 80) {
+    badge.textContent = '🏆 Excellent';
+    badge.className = 'score-remark remark-excellent';
+  } else if (pct >= 50) {
+    badge.textContent = '👍 Good Effort';
+    badge.className = 'score-remark remark-good';
+  } else {
+    badge.textContent = '📚 Needs Improvement';
+    badge.className = 'score-remark remark-poor';
+  }
+
+  const container = document.getElementById('detailedResults');
+  container.innerHTML = '';
+
+  activeQuestions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.correctIndex;
+    const isSkipped = userAns === undefined;
+
+    const card = document.createElement('div');
+    card.className = `result-q-card ${isSkipped ? 'skipped-card' : isCorrect ? 'correct-card' : 'wrong-card'}`;
+    card.style.animationDelay = (i * 0.06) + 's';
+
+    const badgeText = isSkipped ? 'Skipped' : isCorrect ? 'Correct' : 'Wrong';
+    const badgeCls  = isSkipped ? 'skipped' : isCorrect ? 'correct' : 'wrong';
+
+    let optsHTML = '';
+    q.options.forEach((opt, oi) => {
+      let cls = '', icon = '';
+      if (oi === q.correctIndex) { cls = 'r-correct'; icon = '✓'; }
+      else if (oi === userAns && !isCorrect) { cls = 'r-wrong'; icon = '✗'; }
+      else { icon = LETTERS[oi]; }
+
+      optsHTML += `
+        <div class="r-opt ${cls}">
+          <span class="r-opt-icon">${icon}</span>
+          ${opt}
+        </div>
+      `;
+    });
+
+    const showExplanation = !isCorrect && q.explanation;
+    const explanationHTML = showExplanation ? `
+      <div class="r-explanation">
+        <div class="r-explanation-icon">💡</div>
+        <div class="r-explanation-body">
+          <div class="r-explanation-label">Explanation</div>
+          <div class="r-explanation-text">${q.explanation}</div>
+        </div>
+      </div>
+    ` : '';
+
+    card.innerHTML = `
+      <div class="r-q-header">
+        <div class="r-q-text">${i + 1}. ${q.text}</div>
+        <div class="r-badge ${badgeCls}">${badgeText}</div>
+      </div>
+      <div class="r-options">${optsHTML}</div>
+      ${explanationHTML}
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+document.getElementById('retakeBtn').onclick = () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('setup-screen').style.display = 'flex';
+  answers = {};
+  submitted = false;
+};
+</script>
+</body>
+</html>
